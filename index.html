@@ -429,7 +429,7 @@ function makeCloud(cv,opts){
   function select(i,manual){ if(i===toIdx&&morph>=1)return; lastSel=performance.now(); fromIdx=toIdx;toIdx=i;morph=0;dwell=0; if(manual){auto=false;clearTimeout(autoT);autoT=setTimeout(()=>{auto=true;},10000);} if(opts.onSelect)opts.onSelect(toIdx); }
   let W,H,dpr,cx,cy,scale,angY=0,velY=0.0032,tiltX=0,tiltY=0,lastT=0;
   let dragging=false,lastX=0;
-  function size(){dpr=Math.min(devicePixelRatio||1,opts.maxDpr||2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);cx=W/2;cy=H*(opts.cyRatio||0.46);scale=Math.min(W,H)*(opts.scaleRatio||0.30);if(opts.band){try{const b=opts.band();const room=b.bot-b.top;if(room>80){const E=1.52;if(room/(2*E)<scale)scale=room/(2*E);cy=b.top+room/2;}}catch(_){}}}
+  function size(){dpr=Math.min(devicePixelRatio||1,opts.maxDpr||2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);cx=W/2;cy=H*(opts.cyRatio||0.46);scale=Math.min(W,H)*(opts.scaleRatio||0.30);if(opts.band){try{const b=opts.band();const room=b.bot-b.top;if(room>80){const E=1.52;if(room/(2*E)<scale)scale=room/(2*E);cy=b.top+room/2;}}catch(_){}}cv.style.background='radial-gradient(circle '+Math.round(scale*2.1)+'px at '+Math.round(cx)+'px '+Math.round(cy)+'px, rgba(1,47,255,0.07), rgba(8,9,12,0))';}
   size();
   if(!isTouch){
     cv.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;cv.setPointerCapture(e.pointerId);const cr=document.getElementById('cr');if(cr)cr.classList.add('grab');});
@@ -459,7 +459,7 @@ function makeCloud(cv,opts){
     if(netW>0.02){ctx.lineWidth=0.6;for(const [i,j] of edges){const a=proj[i],b=proj[j],da=(a.z+1.6)/3.2;ctx.strokeStyle='rgba(94,124,255,'+(netW*0.32*Math.max(.15,da)).toFixed(3)+')';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}}
     const order=proj.map((p,i)=>i).sort((a,b)=>proj[b].z-proj[a].z);
     for(const i of order){const q=proj[i],d=Math.max(0,Math.min(1,(q.z+1.6)/3.2)),r=(mag[i]?2.1:1.5)*q.p*1.12;ctx.fillStyle=mag[i]?'rgba(255,110,151,'+(0.25+d*0.7).toFixed(3)+')':'rgba('+Math.round(150+d*70)+','+Math.round(170+d*60)+',255,'+(0.12+d*0.62).toFixed(3)+')';ctx.beginPath();ctx.arc(q.x,q.y,r,0,6.2832);ctx.fill();}
-    const g=ctx.createRadialGradient(cx,cy,0,cx,cy,scale*2.1);g.addColorStop(0,'rgba(1,47,255,0.07)');g.addColorStop(1,'rgba(8,9,12,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    
   }
   let running=false,raf;
   /* motion runs on elapsed time (tuned to a 120Hz display), so it plays at the same speed in every browser */
@@ -697,7 +697,7 @@ function makeMap(cv){
     const cv=document.getElementById('stage');if(!cv)return;
     const pipsEl=document.getElementById('pips'),termsEl=document.getElementById('terms');
     const TERMS=['Data science','Bioinformatics','Healthtech','Research','AI automation'];
-    const cloud=makeCloud(cv,{cyRatio:0.40,scaleRatio:0.265,maxDpr:1.5,watch:document.querySelector('.hero-btm'),band:()=>{const c=cv.getBoundingClientRect(),t=termsEl.getBoundingClientRect(),p=pipsEl.getBoundingClientRect();return {top:t.bottom-c.top+16,bot:p.top-c.top-14};},onSelect:idx=>{
+    const cloud=makeCloud(cv,{cyRatio:0.40,scaleRatio:0.265,maxDpr:2,watch:document.querySelector('.hero-btm'),band:()=>{const c=cv.getBoundingClientRect(),t=termsEl.getBoundingClientRect(),p=pipsEl.getBoundingClientRect();return {top:t.bottom-c.top+16,bot:p.top-c.top-14};},onSelect:idx=>{
       [...pipsEl.children].forEach((p,i)=>p.classList.toggle('on',i===idx));
       [...termsEl.children].forEach((t,i)=>t.classList.toggle('on',i===idx));
     }});
